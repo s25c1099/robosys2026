@@ -9,6 +9,8 @@ import re
 parser = argparse.ArgumentParser(
     description="Extract sentences containing a specified word."
 )
+parser.add_argument("-i", "--ignore-case", action="store_true",
+                    help="ignore uppercase and lowercase")
 parser.add_argument("word", help="word to search")
 parser.add_argument("file", nargs="?", help="input file (default: standard input)")
 args = parser.parse_args()
@@ -30,7 +32,12 @@ sentences = re.split(r'(?<=[。.!?！？])', text)
 for sentence in sentences:
     sentence = sentence.strip()
 
-    if args.word in sentence:
+    if args.ignore_case:
+        match = args.word.casefold() in sentence.casefold()
+    else:
+        match = args.word in sentence
+
+    if match:
         print(sentence)
         found = True
 
