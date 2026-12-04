@@ -17,7 +17,7 @@ for line in sys.stdin:
     if args.word in target:
         print(line, end = "")
 
-        found =True
+        found = True
 
 if not found:
     sys.exit(1)
