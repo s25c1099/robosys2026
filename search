@@ -9,25 +9,47 @@ from difflib import SequenceMatcher
 
 
 def similarity(a, b):
-    """Calculate the similarity between two strings."""
     return SequenceMatcher(None, a, b).ratio()
 
-
 def fuzzy_match(word, sentence, threshold, ignore_case=False):
-    """Check whether a similar word exists in a sentence."""
     candidates = re.findall(r"\w+", sentence)
+    matched = []
 
     if ignore_case:
         word = word.casefold()
-        candidates = [c.casefold() for c in candidates]
 
     for candidate in candidates:
-        score = similarity(word, candidate)
+        target = candidate.casefold() if ignore_case else candidate
+
+        score = similarity(word, target)
+
         if score >= threshold:
-            return True
+            matched.append(candidate)
 
-    return False
+    return matched
 
+def colorize(sentence, words, fuzzy_words, ignore_case=False):
+    for word in words:
+        pattern = re.escape(word)
+
+        sentence = re.sub(
+            pattern,
+            lambda m: "\033[31m" + m.group() + "\033[0m",
+            sentence,
+            flags=re.IGNORECASE if ignore_case else 0
+        )
+
+    for word in fuzzy_words:
+        pattern = r"\b" + re.escape(word) + r"\b"
+
+        sentence = re.sub(
+            pattern,
+            lambda m: "\033[33m" + m.group() + "\033[0m",
+            sentence,
+            flags=re.IGNORECASE if ignore_case else 0
+        )
+
+    return sentence
 
 parser = argparse.ArgumentParser(
     description="Extract sentences containing specified words."
@@ -108,21 +130,25 @@ for sentence in sentences:
         words = args.words
         target = sentence
 
+    fuzzy_words = []
+
     if args.fuzzy:
+        results = [
+            fuzzy_match(
+                word, sentence, args.threshold, args.ignore_case
+            )
+            for word in words
+        ]
+
         if args.mode == "AND":
-            match = all(
-                fuzzy_match(
-                    word, sentence, args.threshold, args.ignore_case
-                )
-                for word in words
-            )
+            match = all(results)
         else:
-            match = any(
-                fuzzy_match(
-                    word, sentence, args.threshold, args.ignore_case
-                )
-                for word in words
-            )
+            match = any(results)
+
+        if match:
+            for result in results:
+                fuzzy_words.extend(result)
+
     else:
         if args.mode == "AND":
             match = all(word in target for word in words)
@@ -131,21 +157,12 @@ for sentence in sentences:
 
     if match:
         if args.color:
-            for word in args.words:
-                pattern = re.escape(word)
-                if args.ignore_case:
-                    sentence = re.sub(
-                        pattern,
-                        lambda m: "\033[31m" + m.group() + "\033[0m",
-                        sentence,
-                        flags=re.IGNORECASE
-                    )
-                else:
-                    sentence = re.sub(
-                        pattern,
-                        lambda m: "\033[31m" + m.group() + "\033[0m",
-                        sentence
-                    )
+            sentence = colorize(
+                sentence,
+                args.words if not args.fuzzy else [],
+                fuzzy_words if args.fuzzy else [],
+                args.ignore_case
+            )
 
         print(sentence)
         found = True
