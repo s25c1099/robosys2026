@@ -1,24 +1,6 @@
 # robosys2026
 このリポジトリはロボットシステム学の授業で利用するリポジトリです。いくつかのソフトウェアパッケージを公開しています。  
 
-# plusコマンド
-![test](https://github.com/s25c1099/robosys2026/actions/workflows/test.yml/badge.svg)
-
-標準入力から読み込んだ数字を足すコマンドです。
-
-## 必要なソフトウェア
-- Python
-  - テスト済みバージョン: 3.10〜3.14
-
-## テスト環境
-- Ubuntu 24.04 LTS  
-## LICENSE
-・このソフトウェアパッケージは、３条項BSDライセンスの下、再頒布および使用が許可されます。  
-・このパッケージのコードは、下記のスライド（CC BY-SA 4.0 by Taro Suzuki）のものを、  
-  本人の許可を得て自身の著作としたものです。  
-     https://github.com/tarolab-cit/lectures/tree/main/robosys2026  
-・© 2026 Madoka Hori
-
 # searchコマンド
 ![test](https://github.com/s25c1099/robosys2026/actions/workflows/test_search.yml/badge.svg)
 
@@ -53,10 +35,10 @@ Python is fun
 ## テスト環境
 - Ubuntu 24.04 LTS  
 ## LICENSE
-・このソフトウェアパッケージは、３条項BSDライセンスの下、再頒布および使用が許可されます。  
-・© 2026 Madoka Hori
+* このソフトウェアパッケージは、3条項BSDライセンスの下、再頒布および使用が許可されます。  
+* © 2026 Madoka Hori
 ## 謝辞・参照
 本プログラムの作成にあたり、Python Software Foundationが提供するPython標準ライブラリのドキュメントを参考にしました。  
-・Python標準ライブラリ  
+* Python標準ライブラリ  
 https://docs.python.org/ja/3/library/index.html
 （参照日：2026年11月23日）
