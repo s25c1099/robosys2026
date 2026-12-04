@@ -29,74 +29,55 @@ def fuzzy_match(word, sentence, threshold, ignore_case=False):
     return matched
 
 def colorize(sentence, words, fuzzy_words, ignore_case=False):
-    for word in words:
-        pattern = re.escape(word)
+    """Color exact matches red and fuzzy matches yellow."""
 
-        sentence = re.sub(
-            pattern,
-            lambda m: "\033[31m" + m.group() + "\033[0m",
-            sentence,
-            flags=re.IGNORECASE if ignore_case else 0
-        )
+    flags = re.IGNORECASE if ignore_case else 0
+    matches = []
+
+    for word in words:
+        pattern = r"(?<!\w)" + re.escape(word) + r"(?!\w)"
+
+        for m in re.finditer(pattern, sentence, flags):
+            matches.append((m.start(), m.end(), "\033[31m"))
 
     for word in fuzzy_words:
-        pattern = r"\b" + re.escape(word) + r"\b"
+        pattern = r"(?<!\w)" + re.escape(word) + r"(?!\w)"
 
-        sentence = re.sub(
-            pattern,
-            lambda m: "\033[33m" + m.group() + "\033[0m",
-            sentence,
-            flags=re.IGNORECASE if ignore_case else 0
+        for m in re.finditer(pattern, sentence, flags):
+            matches.append((m.start(), m.end(), "\033[33m"))
+
+    matches.sort(key=lambda x: (x[0], 0 if x[2] == "\033[31m" else 1))
+
+    filtered = []
+    for start, end, color in matches:
+        if any(start < e and end > s for s, e, _ in filtered):
+            continue
+        filtered.append((start, end, color))
+
+    for start, end, color in reversed(filtered):
+        sentence = (
+            sentence[:start]
+            + color + sentence[start:end] + "\033[0m"
+            + sentence[end:]
         )
 
     return sentence
 
-parser = argparse.ArgumentParser(
-    description="Extract sentences containing specified words."
-)
+parser = argparse.ArgumentParser(description="Extract sentences containing specified words.")
 
-parser.add_argument(
-    "-i", "--ignore-case",
-    action="store_true",
-    help="ignore uppercase and lowercase"
-)
+parser.add_argument("-i", "--ignore-case", action="store_true", help="ignore uppercase and lowercase")
 
-parser.add_argument(
-    "-m", "--mode",
-    choices=["AND", "OR"],
-    default="OR",
-    help="search mode (default: OR)"
-)
+parser.add_argument( "-m", "--mode", choices=["AND", "OR"], default="OR", help="search mode (default: OR)")
 
-parser.add_argument(
-    "-f", "--file",
-    help="input file (default: standard input)"
-)
+parser.add_argument( "-f", "--file", help="input file (default: standard input)")
 
-parser.add_argument(
-    "--color",
-    action="store_true",
-    help="colorize matched keywords in red"
-)
+parser.add_argument( "--color", action="store_true", help="colorize exact matches in red and similar words in yellow")
 
-parser.add_argument(
-    "--fuzzy",
-    action="store_true",
-    help="enable fuzzy search"
-)
+parser.add_argument("--fuzzy", action="store_true", help="enable fuzzy search")
 
-parser.add_argument(
-    "--threshold",
-    type=float,
-    default=0.7,
-    help="minimum similarity threshold (default: 0.7)"
-)
+parser.add_argument( "--threshold", type=float, default=0.7, help="minimum similarity threshold (default: 0.7)")
 
-parser.add_argument(
-    "words",
-    nargs="+",
-    help="words to search"
-)
+parser.add_argument( "words", nargs="+", help="words to search")
 
 args = parser.parse_args()
 
@@ -122,6 +103,9 @@ sentences = re.split(r'(?<=[。.!?！？])', text)
 
 for sentence in sentences:
     sentence = sentence.strip()
+
+    if not sentence:
+        continue
 
     if args.ignore_case:
         words = [word.casefold() for word in args.words]
@@ -157,12 +141,20 @@ for sentence in sentences:
 
     if match:
         if args.color:
-            sentence = colorize(
-                sentence,
-                args.words if not args.fuzzy else [],
-                fuzzy_words if args.fuzzy else [],
-                args.ignore_case
-            )
+            if args.fuzzy:
+                sentence = colorize(
+                    sentence,
+                    args.words,
+                    fuzzy_words,
+                    args.ignore_case
+                )
+            else:
+                sentence = colorize(
+                    sentence,
+                    args.words,
+                    [],
+                    args.ignore_case
+                )
 
         print(sentence)
         found = True
