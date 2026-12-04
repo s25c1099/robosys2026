@@ -20,7 +20,7 @@ $ cd robosys2026
 文章を標準入力から与える場合はパイプを使用します。  
 Pythonを検索キーワードとする場合は、以下のように実行します。  
 ```
-$ echo -e "I like Python.\nI like Java.\nPython is fun.\nI study C." | python3 search Python
+$ echo -e "I like Python.\nI like Java.\nPython is fun.\nI study C." | ./search Python
 ```
 実行結果は 
 ```
