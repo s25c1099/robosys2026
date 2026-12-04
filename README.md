@@ -10,7 +10,7 @@
 
 ## インストール方法
 下記のコマンドを実行してください。
-```bash
+```
 $ git clone https://github.com/s25c1099/robosys2026.git
 $ cd robosys2026
 ```
