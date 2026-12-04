@@ -15,8 +15,11 @@ for line in sys.stdin:
     target = line
 
     if args.word in target:
-        print(line, end = "")
-
+        highlighted = sentence.replace(
+            args.word,
+            f"\033[31m{args.word}\033[0m"
+        )
+        print(highlighted)
         found = True
 
 if not found:
