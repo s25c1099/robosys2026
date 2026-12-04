@@ -4,22 +4,34 @@
 
 import argparse
 import sys
+import re
 
-parser = argparse.ArgumentParser()
-parser.add_argument("word")
+parser = argparse.ArgumentParser(
+    description="Extract sentences containing a specified word."
+)
+parser.add_argument("word", help="word to search")
+parser.add_argument("file", nargs="?", help="input file (default: standard input)")
 args = parser.parse_args()
+
+try:
+    if args.file:
+        with open(args.file, encoding="utf-8") as f:
+            text = f.read()
+    else:
+        text = sys.stdin.read()
+except (OSError, UnicodeError) as e:
+    print(e, file=sys.stderr)
+    sys.exit(2)
 
 found = False
 
-for line in sys.stdin:
-    target = line
+sentences = re.split(r'(?<=[。.!?！？])', text)
 
-    if args.word in target:
-        highlighted = sentence.replace(
-            args.word,
-            f"\033[31m{args.word}\033[0m"
-        )
-        print(highlighted)
+for sentence in sentences:
+    sentence = sentence.strip()
+
+    if args.word in sentence:
+        print(sentence)
         found = True
 
 if not found:
