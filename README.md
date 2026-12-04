@@ -9,7 +9,8 @@
 ## インストール方法
 下記のコマンドを実行してください。
 ```
-$ git clone git@github.com:s25c1099/robosys2026.git
+$ git clone https://github.com/s25c1099/robosys2026.git
+$ cd robosys2026
 ```
 
 ## 使用方法
@@ -22,10 +23,10 @@ Pythonを検索キーワードとする場合は、以下のように実行し�
 $ echo -e "I like Python.\nI like Java.\nPython is fun.\nI study C." | python3 search Python
 ```
 実行結果は 
-  
+```
 I like Python.  
 Python is fun  
-  
+```
 となります。
 
 ## 必要なソフトウェア
