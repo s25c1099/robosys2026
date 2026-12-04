@@ -1,0 +1,8 @@
+Python is a programming language.　Cat is cute.
+python is easy to learn. I love cat.
+PYTHON is popular. Play with cat.
+Linux is an operating system. pray for cat.
+Python works well on Linux. Cat can't cut.
+私はPythonを勉強しています。私は猫が好きです。
+Linuxも勉強しています。ウサギも好きです。
+私はプログラミングが好きです。モルモットも好きです。
